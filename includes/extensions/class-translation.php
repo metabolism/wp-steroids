@@ -90,6 +90,9 @@ class WPS_Translation {
      */
     public static function translate($key){
 
+        if( !is_string($key) )
+            return '';
+
         if( !isset(self::$translations[$key]) && !in_array($key, self::$missing_translations) )
             self::$missing_translations[] = $key;
 

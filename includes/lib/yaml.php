@@ -1,5 +1,6 @@
 <?php
 
+use Symfony\Component\Yaml\Yaml;
 
 class WPS_Yaml {
 
@@ -20,7 +21,7 @@ class WPS_Yaml {
 
             try{
 
-                $config = Spyc::YAMLLoad($file);
+                $config = Yaml::parseFile($file);
                 update_option($name, ['version'=>WPS_VERSION, 'config'=>$config, 'filemtime'=>$filemtime], true);
             }
             catch (Exception $e){
