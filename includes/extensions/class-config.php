@@ -481,15 +481,7 @@ class WPS_Config {
                 foreach ( $args['labels'] as $key=>$value )
                     $args['labels'][$key] = __t($value);
 
-                if (isset($args['object_type'])) {
-
-                    $object_type = $args['object_type'];
-                    unset($args['object_type']);
-
-                } else {
-
-                    $object_type = 'post';
-                }
+                $object_type = $args['object_type']??'post';
 
                 if( isset($args['publicly_queryable']) && !$args['publicly_queryable'] ){
 
