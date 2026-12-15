@@ -6,7 +6,7 @@
   "description": "Supercharge Wordpress with YML configuration, increase performance and security",
   "keywords": ["plugin","wordpress"],
   "require": {
-    "php": ">=8.1"
+    "php": ">=8.2"
   },
   "extra": {
     "branch-alias": {
