@@ -4,6 +4,17 @@
     "dflydev/dot-access-data":"^3.0.2",
     "enshrined/svg-sanitize": "^0.22.0",
     "ext-zip": "*",
-    "symfony/yaml": "^8.2"
+    "symfony/yaml": "^7"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "classmap-authoritative": true,
+    "apcu-autoloader": true,
+    "preferred-install": {
+      "*": "dist"
+    },
+    "platform": {
+      "php": "8.2"
+    }
   }
 }

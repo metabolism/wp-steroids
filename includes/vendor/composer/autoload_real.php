@@ -31,6 +31,8 @@ class ComposerAutoloaderInit50db440c84a1865160f764c18f33ffb5
         require __DIR__ . '/autoload_static.php';
         call_user_func(\Composer\Autoload\ComposerStaticInit50db440c84a1865160f764c18f33ffb5::getInitializer($loader));
 
+        $loader->setClassMapAuthoritative(true);
+        $loader->setApcuPrefix('cf77d5a5bee1ca766f4d');
         $loader->register(true);
 
         $filesToLoad = \Composer\Autoload\ComposerStaticInit50db440c84a1865160f764c18f33ffb5::$files;

@@ -135,22 +135,23 @@ class WPS_Editor {
             }
         }
 
-        if( is_admin() && 'edit-tags.php' === $pagenow && isset($_GET['taxonomy']) ){
+        if( is_admin() && in_array($pagenow, ['edit-tags.php', 'term.php'], true) ){
 
-            $taxonomy = $_GET['taxonomy'];
+            $taxonomy = get_current_screen()->taxonomy;
             $object = get_taxonomy($taxonomy);
 
-           if( $object->has_archive??false ){
+            if( !$this->canViewTaxonomy($object) ){
+                $wp_admin_bar->remove_node('view');
+            }
+            elseif( 'edit-tags.php' === $pagenow && !empty($object->has_archive) ){
 
-               $args = [
-                   'id'    => 'archive',
-                   'title' => __t($object->labels->view_items??'View items'),
-                   'href'  => get_taxonomy_archive_link($taxonomy),
-                   'meta'   => ['class' => 'ab-item']
-               ];
-
-               $wp_admin_bar->add_node( $args );
-           }
+                $wp_admin_bar->add_node([
+                    'id'    => 'archive',
+                    'title' => __t($object->labels->view_items??'View items'),
+                    'href'  => get_taxonomy_archive_link($taxonomy),
+                    'meta'  => ['class' => 'ab-item']
+                ]);
+            }
         }
 
         $wp_admin_bar->remove_node('themes');
@@ -312,6 +313,32 @@ class WPS_Editor {
         $post_type_object = get_post_type_object(get_post_type($post));
 
         if (!$post_type_object->query_var && !$post_type_object->_builtin)
+            unset($actions['view']);
+
+        return $actions;
+    }
+
+    private function canViewTaxonomy($taxonomy): bool
+    {
+        $post_types = $taxonomy->object_type ?? [];
+        $current = get_current_screen()->post_type ?? $_POST['post_type'] ?? null;
+
+        // A shared taxonomy can have a different archive for each post type.
+        if( in_array($current, $post_types, true) )
+            $post_types = [$current];
+
+        foreach( $post_types as $post_type ){
+            // WordPress serves the posts index even when has_archive is false.
+            if( 'post' === $post_type || !empty(get_post_type_object($post_type)->has_archive) )
+                return true;
+        }
+
+        return false;
+    }
+
+    public function termRowActions($actions, $term)
+    {
+        if( isset($actions['view']) && !$this->canViewTaxonomy(get_taxonomy($term->taxonomy)) )
             unset($actions['view']);
 
         return $actions;
@@ -545,6 +572,7 @@ class WPS_Editor {
             add_filter( 'mce_buttons', [$this, 'tinyMceButtons']);
             add_filter( 'post_row_actions', [$this, 'rowActions'], 10, 2);
             add_filter( 'page_row_actions', [$this, 'rowActions'], 10, 2);
+            add_filter( 'tag_row_actions', [$this, 'termRowActions'], 10, 2);
             add_filter( 'admin_body_class', [$this, 'addBodyClass']);
             add_filter( 'tiny_mce_before_init', [$this,'tinyMceInit']);
             add_filter( 'mce_css', [$this,'tinyMceCss']);
@@ -577,6 +605,6 @@ class WPS_Editor {
         add_action( 'password_protected_login_head', [$this, 'addCustomLoginHeader']);
         add_action( 'login_head', [$this, 'addCustomLoginHeader']);
         add_action( 'customize_register', [$this, 'customizeRegister'], 15);
-        add_action( 'admin_bar_menu', [$this, 'editBarMenu'], 80);
+        add_action( 'admin_bar_menu', [$this, 'editBarMenu'], 81);
     }
 }

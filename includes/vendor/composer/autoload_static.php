@@ -7,6 +7,7 @@ namespace Composer\Autoload;
 class ComposerStaticInit50db440c84a1865160f764c18f33ffb5
 {
     public static $files = array (
+        '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
     );
 
@@ -67,17 +68,11 @@ class ComposerStaticInit50db440c84a1865160f764c18f33ffb5
         'Symfony\\Component\\Yaml\\Escaper' => __DIR__ . '/..' . '/symfony/yaml/Escaper.php',
         'Symfony\\Component\\Yaml\\Exception\\DumpException' => __DIR__ . '/..' . '/symfony/yaml/Exception/DumpException.php',
         'Symfony\\Component\\Yaml\\Exception\\ExceptionInterface' => __DIR__ . '/..' . '/symfony/yaml/Exception/ExceptionInterface.php',
-        'Symfony\\Component\\Yaml\\Exception\\LogicException' => __DIR__ . '/..' . '/symfony/yaml/Exception/LogicException.php',
         'Symfony\\Component\\Yaml\\Exception\\ParseException' => __DIR__ . '/..' . '/symfony/yaml/Exception/ParseException.php',
         'Symfony\\Component\\Yaml\\Exception\\RuntimeException' => __DIR__ . '/..' . '/symfony/yaml/Exception/RuntimeException.php',
         'Symfony\\Component\\Yaml\\Inline' => __DIR__ . '/..' . '/symfony/yaml/Inline.php',
         'Symfony\\Component\\Yaml\\Parser' => __DIR__ . '/..' . '/symfony/yaml/Parser.php',
         'Symfony\\Component\\Yaml\\ParserState' => __DIR__ . '/..' . '/symfony/yaml/ParserState.php',
-        'Symfony\\Component\\Yaml\\Schema\\FileHeaderSchemaResolver' => __DIR__ . '/..' . '/symfony/yaml/Schema/FileHeaderSchemaResolver.php',
-        'Symfony\\Component\\Yaml\\Schema\\FileUri' => __DIR__ . '/..' . '/symfony/yaml/Schema/FileUri.php',
-        'Symfony\\Component\\Yaml\\Schema\\SchemaResolverInterface' => __DIR__ . '/..' . '/symfony/yaml/Schema/SchemaResolverInterface.php',
-        'Symfony\\Component\\Yaml\\Schema\\SchemaValidator' => __DIR__ . '/..' . '/symfony/yaml/Schema/SchemaValidator.php',
-        'Symfony\\Component\\Yaml\\Schema\\SchemaValidatorInterface' => __DIR__ . '/..' . '/symfony/yaml/Schema/SchemaValidatorInterface.php',
         'Symfony\\Component\\Yaml\\Tag\\TaggedValue' => __DIR__ . '/..' . '/symfony/yaml/Tag/TaggedValue.php',
         'Symfony\\Component\\Yaml\\Unescaper' => __DIR__ . '/..' . '/symfony/yaml/Unescaper.php',
         'Symfony\\Component\\Yaml\\Yaml' => __DIR__ . '/..' . '/symfony/yaml/Yaml.php',
