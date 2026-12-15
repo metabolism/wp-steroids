@@ -8,6 +8,7 @@ class WPS_Translation {
     private static $translations=[];
     private static $missing_translations=[];
 
+    public $user_locale;
     public $locale;
 
     /**
@@ -45,26 +46,29 @@ class WPS_Translation {
 
         add_action( 'init', function (){
 
+            $language  = get_bloginfo('language');
+            $language  = explode('-', $language);
+
+            $this->locale = count($language) ? $language[0] : 'en';
+
             if( is_user_logged_in() && is_admin() ){
 
                 $user_locale = get_user_locale();
                 $user_locale  = explode('_', $user_locale);
 
-                $this->locale = count($user_locale) ? $user_locale[0] : 'en';
+                $this->user_locale = count($user_locale) ? $user_locale[0] : 'en';
             }
             else{
 
-                $language = get_bloginfo('language');
-                $language  = explode('-', $language);
-                $this->locale = count($language) ? $language[0] : 'en';
+                $this->user_locale = $this->locale;
             }
 
-            $resource = WPS_YAML_TRANSLATION_FILES.'/wordpress.'.$this->locale.'.yaml';
+            $resource = WPS_YAML_TRANSLATION_FILES.'/wordpress.'.$this->user_locale.'.yaml';
 
             if( !is_file($resource) )
                 return;
 
-            self::$translations = WPS_Yaml::load('wp_steroid_'.$this->locale, $resource);
+            self::$translations = WPS_Yaml::load('wp_steroid_'.$this->user_locale, $resource);
 
         }, false, 2 );
 
