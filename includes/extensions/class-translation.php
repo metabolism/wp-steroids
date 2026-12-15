@@ -22,21 +22,13 @@ class WPS_Translation {
 
         add_action( 'init', function (){
 
-            $language  = get_bloginfo('language');
-            $language  = explode('-', $language);
-
-            $this->locale = count($language) ? $language[0] : 'en';
+            $locale = get_locale() ?: 'en_US';
+            $this->user_locale = $this->locale = explode('_', str_replace('-', '_', $locale))[0] ?: 'en';
 
             if( is_user_logged_in() && is_admin() ){
 
                 $user_locale = get_user_locale();
-                $user_locale  = explode('_', $user_locale);
-
-                $this->user_locale = count($user_locale) ? $user_locale[0] : 'en';
-            }
-            else{
-
-                $this->user_locale = $this->locale;
+                $this->user_locale  = explode('_', str_replace('-', '_', $user_locale))[0] ?: 'en';
             }
 
             $resource = WPS_YAML_TRANSLATION_FILES.'/wordpress.'.$this->user_locale.'.yaml';
@@ -152,7 +144,7 @@ class WPS_Translation {
         if( is_wp_error($response) )
             wp_send_json_error(['message'=>$response->get_error_message()]);
 
-        wp_send_json(['text'=>$translated_text]);
+        wp_send_json(['text'=>$translated_text, 'locale'=>$this->locale]);
     }
 }
 
