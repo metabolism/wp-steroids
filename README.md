@@ -436,7 +436,7 @@ wordpress:
               move: true
               remove: true
 
-    guide:
+    event:
       menu_icon: book #https://developer.wordpress.org/resource/dashicons/
       has_archive: true
       #enable_for_blogs:
@@ -491,6 +491,15 @@ wordpress:
       fields:
         sample:
           type: text
+      schema: Event
+      #schema:
+      #  page_type: [ WebPage, ItemPage ]
+      #  entity: Article # ou { type: Article, author: organization }
+      #schema:
+      #  entity:
+      #    type: Event
+      #    properties:
+      #      startDate: '{meta:start_date}'
 
 
   ##########################
