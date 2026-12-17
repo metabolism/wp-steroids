@@ -2,15 +2,93 @@
 
 class WPS_Schema_Graph
 {
+    public function addMetaBox()
+    {
+        global $_config;
+
+        $default_types = [
+            'Service'        => 'Service / Prestation',
+            'WebApplication' => 'Outil en ligne / Simulateur (WebApplication)',
+            'HowTo'          => 'Guide pratique / Tutoriel (HowTo)',
+            'Article'        => 'Dossier / Article de fond',
+            'Report'         => 'Rapport / Étude (Report)',
+            'LocalBusiness'  => 'Établissement local (LocalBusiness)',
+        ];
+
+        $types = $_config ? $_config->get( 'schema.entity_options', $default_types ) : $default_types;
+
+        if ( empty( $types ) || ! is_array( $types ) ) {
+            return;
+        }
+
+        add_meta_box(
+            'wps_schema_entity',
+            'Schema Entity (JSON-LD)',
+            function ( $post ) use ( $types ) {
+                $current = get_post_meta( $post->ID, '_wps_schema_entity', true );
+                wp_nonce_field( 'wps_schema_entity_save', 'wps_schema_entity_nonce' );
+                echo '<select name="wps_schema_entity" style="width:100%">';
+                echo '<option value="">— Par défaut (YAML / Yoast) —</option>';
+                foreach ( $types as $val => $label ) {
+                    printf(
+                        '<option value="%s" %s>%s</option>',
+                        esc_attr( $val ),
+                        selected( $current, $val, false ),
+                        esc_html( $label )
+                    );
+                }
+                echo '</select>';
+            },
+            'page',
+            'side',
+            'low'
+        );
+    }
+
+    public function saveMetaBox( $post_id )
+    {
+        if ( ! isset( $_POST['wps_schema_entity_nonce'] ) || ! wp_verify_nonce( $_POST['wps_schema_entity_nonce'], 'wps_schema_entity_save' ) ) {
+            return;
+        }
+        if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+            return;
+        }
+        if ( ! current_user_can( 'edit_post', $post_id ) ) {
+            return;
+        }
+
+        $val = sanitize_text_field( wp_unslash( $_POST['wps_schema_entity'] ?? '' ) );
+        if ( $val !== '' ) {
+            update_post_meta( $post_id, '_wps_schema_entity', $val );
+        } else {
+            delete_post_meta( $post_id, '_wps_schema_entity' );
+        }
+    }
+
     protected function getConfig()
     {
         global $_config;
 
-        if ( ! $_config || ! is_singular() ) {
+        if ( ! is_singular() ) {
             return null;
         }
 
-        $schema = $_config->get( 'post_type.' . get_post_type() . '.schema', false );
+        $post_id = get_the_ID();
+
+        // 1. Priorité au choix fait dans la metabox back-office (ex: sur une Page)
+        if ( is_page() && $post_id && ( $meta_entity = get_post_meta( $post_id, '_wps_schema_entity', true ) ) ) {
+            $pt_schema = $_config ? $_config->get( 'post_type.' . get_post_type( $post_id ) . '.schema' ) : null;
+            $base      = is_array( $pt_schema ) ? $pt_schema : [];
+            $base['entity'] = $meta_entity;
+            return $base;
+        }
+
+        // 2. Fallback sur la config YAML du post type
+        if ( ! $_config ) {
+            return null;
+        }
+
+        $schema = $_config->get( 'post_type.' . get_post_type( $post_id ) . '.schema' );
 
         if ( is_string( $schema ) ) {
             return [ 'entity' => $schema ];
@@ -37,7 +115,13 @@ class WPS_Schema_Graph
             return $graph;
         }
 
-        $page_id  = $this->findIdByType( $graph, [ 'WebPage', 'ItemPage', 'CollectionPage', 'AboutPage', 'ContactPage', 'FAQPage', 'ProfilePage' ] ) ?: $context->canonical;
+        $page_types = [
+            'WebPage', 'ItemPage', 'CollectionPage', 'AboutPage', 'ContactPage',
+            'FAQPage', 'QAPage', 'ProfilePage', 'MedicalWebPage', 'CheckoutPage',
+            'RealEstateListing', 'SearchResultsPage',
+        ];
+
+        $page_id  = $this->findIdByType( $graph, $page_types ) ?: $context->canonical;
         $entities = ( is_string( $cfg['entity'] ) || isset( $cfg['entity']['type'] ) ) ? [ $cfg['entity'] ] : (array) $cfg['entity'];
 
         foreach ( $entities as $entity_cfg ) {
@@ -62,7 +146,11 @@ class WPS_Schema_Graph
         $post_id = get_the_ID();
         $primary = is_array( $type ) ? reset( $type ) : $type;
         $org_id  = $this->findIdByType( $graph, 'Organization' );
-        $org_ref = $org_id ? [ '@id' => $org_id ] : [ '@type' => 'Organization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) ];
+        $org_ref = $org_id ? [ '@id' => $org_id ] : [
+            '@type' => 'Organization',
+            'name'  => get_bloginfo( 'name' ),
+            'url'   => home_url( '/' ),
+        ];
 
         $node = [
             '@type'            => $type,
@@ -83,8 +171,12 @@ class WPS_Schema_Graph
             if ( $post_id ) {
                 $node['name'] = wp_strip_all_tags( get_the_title( $post_id ) );
             }
-            if ( $primary === 'Service' && $org_id ) {
-                $node['provider'] = [ '@id' => $org_id ];
+            if ( $primary === 'Service' ) {
+                $node['provider'] = $org_ref;
+            } elseif ( $primary === 'WebApplication' ) {
+                $node['applicationCategory'] = 'UtilitiesApplication';
+                $node['operatingSystem']     = 'All';
+                $node['provider']            = $org_ref;
             }
         }
 
