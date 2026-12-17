@@ -77,7 +77,7 @@ class WPS_Schema_Graph
 
         // 1. Priorité au choix fait dans la metabox back-office (ex: sur une Page)
         if ( is_page() && $post_id && ( $meta_entity = get_post_meta( $post_id, '_wps_schema_entity', true ) ) ) {
-            $pt_schema = $_config ? $_config->get( 'post_type.' . get_post_type( $post_id ) . '.schema' ) : null;
+            $pt_schema = $_config ? $_config->get( 'post_type.' . get_post_type( $post_id ) . '.schema', [] ) : null;
             $base      = is_array( $pt_schema ) ? $pt_schema : [];
             $base['entity'] = $meta_entity;
             return $base;
