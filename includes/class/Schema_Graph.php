@@ -88,7 +88,7 @@ class WPS_Schema_Graph
             return null;
         }
 
-        $schema = $_config->get( 'post_type.' . get_post_type( $post_id ) . '.schema' );
+        $schema = $_config->get( 'post_type.' . get_post_type( $post_id ) . '.schema', false );
 
         if ( is_string( $schema ) ) {
             return [ 'entity' => $schema ];
