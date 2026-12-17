@@ -208,7 +208,10 @@ class WPS_Config {
                     $args['rewrite'] = false;
                 }
 
-                register_post_type($post_type, $args);
+                $register_args = $args;
+                unset( $register_args['schema'], $register_args['columns'], $register_args['enable_for_blogs'], $register_args['disable_for_blogs'] );
+
+                register_post_type($post_type, $register_args);
             }
 
             if( $is_admin && !$this->loaded )

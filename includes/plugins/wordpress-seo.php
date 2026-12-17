@@ -190,6 +190,13 @@ class WPS_Wordpress_Seo
             add_filter('wpseo_debug_markers', '__return_false' );
             add_filter('wpseo_canonical', [$this, 'filterCanonical']);
             add_filter('robots_txt', [$this, 'cleanUpRobots'], 999999, 1 );
+
+            if ( ! class_exists( 'WPS_Schema_Graph' ) )
+                include_once WPS_PATH . '/includes/class/Schema_Graph.php';
+
+            $schema_graph = new WPS_Schema_Graph();
+            add_filter( 'wpseo_schema_webpage', [ $schema_graph, 'filterWebPage' ], 11 );
+            add_filter( 'wpseo_schema_graph', [ $schema_graph, 'filterGraph' ], 11, 2 );
 		}
 	}
 }
