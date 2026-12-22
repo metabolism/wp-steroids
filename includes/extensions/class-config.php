@@ -623,15 +623,24 @@ class WPS_Config {
 
                         if( ($args['rewrite']??true) && is_array($args['object_type']??'') && count($args['object_type']) > 1 ) {
 
+                            $has_custom = false;
+
                             foreach ($args['object_type'] as $post_type) {
 
                                 $post_type_object = get_post_type_object($post_type);
 
-                                if( is_string($post_type_object->has_archive) ){
+                                if( $post_type_object && is_string($post_type_object->has_archive) ){
 
                                     add_rewrite_rule('^'.$post_type_object->has_archive.'/'. $slug.'/([^/]+)/?$', 'index.php?post_type='.$post_type.'&'.$taxonomy.'=$matches[1]',  'top');
                                     add_rewrite_rule('^'.$post_type_object->has_archive.'/'. $slug.'/([^/]+)/page/([0-9]{1,})?$', 'index.php?post_type='.$post_type.'&'.$taxonomy.'=$matches[1]&paged=$matches[2]',  'top');
+
+                                    $has_custom = true;
                                 }
+                            }
+
+                            if ( $has_custom ) {
+                                
+                                add_filter( $taxonomy . '_rewrite_rules', '__return_empty_array' );
                             }
                         }
                     }
