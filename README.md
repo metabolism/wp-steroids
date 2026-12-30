@@ -1,665 +1,231 @@
-# WP Steroids
+# WordPress on Steroids
+
+Configure WordPress declaratively using a YAML file and unlock a curated set of admin, security, media, routing, and third-party plugin enhancements.
 
 [![Latest Stable Version](http://poser.pugx.org/metabolism/wp-steroids/v)](https://packagist.org/packages/metabolism/wp-steroids)
 [![Latest Unstable Version](http://poser.pugx.org/metabolism/wp-steroids/v/unstable)](https://packagist.org/packages/metabolism/wp-steroids)
 [![License](http://poser.pugx.org/metabolism/wp-steroids/license)](https://packagist.org/packages/metabolism/wp-steroids)
 [![Doc - Gitbook](https://img.shields.io/badge/Doc-Gitbook-346ddb?logo=gitbook&logoColor=fff)](https://metabolism.gitbook.io/symfony-wordpress-bundle/guides/wp-steroids-plugin)
 
-Supercharge WordPress with:
+## Supercharge WordPress with:
 
-* WordPress configuration using yml
-* Permalink configuration for custom post types and taxonomies
-* Maintenance mode
-* Backup download in dev mode
-* Build hook
-* Custom routes action
-* Disabled automatic updates
-* Enhanced security
-* Better GUID using RFC 4122 compliant UUID version 5
-* Multisite images sync (for multisite as multilingual)
-* SVG support
-* Better performance
-* WordPress bug fixes
-* Radio type for taxonomies
-* Multisite post deep copy (with multisite-language-switcher plugin)
-* Google Translate or DeepL integration
-* Optimizations
+### Declarative YAML Configuration
+* **Single YAML source of truth** (`wordpress.yaml`) parsed and cached automatically via WordPress options.
+* **Environment-aware constants**: define PHP constants directly from YAML under `define:` with `env('VAR_NAME')` interpolation.
+* **Zero-global config access**: read any nested setting via `wps_config('key.path', $default)` or `WPS\Support\Config::get()`.
 
-The YML file allows you to configure:
-* Image options
-* Maintenance support
-* Admin pages removal
-* WYSIWYG MCE editor
-* Feature support
-* Multisite configuration
-* ACF configuration
-* Menu
-* Custom post types
-* Custom taxonomies
-* Blocks
-* Page, post, and taxonomy templates
-* Page state
-* Post format
-* Advanced roles
+### Content Types, Taxonomies & Permalinks
+* **Custom Post Types & Taxonomies** declared in YAML, including **radio-button taxonomy checklists** (`radio: true`) in the admin.
+* **Built-in type control**: disable unused core types (`post`, `page`, `category`, `tag`) and comments cleanly.
+* **Theme & Post Type Supports**: configure `theme_support` (with convenient aliases like `thumbnail` → `post-thumbnails`), automatically strip unused Gutenberg default styles/patterns, and add `post_type_support` (including **sticky posts on Custom Post Types** in both Gutenberg and Classic Editor).
+* **Custom Permalinks & Rewrite Rules**: custom permalink settings, taxonomy archive URLs (`get_taxonomy_archive_link()`), search/page permalink structures, custom rewrite rules, and rewrite cleanup.
+* **Custom Page States**: define custom page roles in Settings > Reading (`page_states`) and retrieve them with `get_page_by_state()`.
+* **Custom & Taxonomy Templates**: register and resolve custom templates, including taxonomy-specific templates (`get_taxonomy_templates()`).
+* **Sidebars**: declare widget areas directly from YAML.
+
+### Admin & Editor Experience
+* **Admin Menu & Bar Cleanup**: remove unwanted menus/submenus (`remove_menu_page`, `remove_submenu_page`), hide Customizer/WP logo/updates clutter, and add direct archive edit/view links in the admin bar.
+* **Dashboard Cleanup**: remove default dashboard widgets and display published **Custom Post Type counts** in "At a Glance".
+* **Enhanced Link Picker**: enriches the WordPress link modal with parent page hierarchy, post type & taxonomy archives, and term search.
+* **Classic Editor (TinyMCE)**: custom editor CSS, custom toolbar buttons, named HTML entities, and bundled `table` and `small` plugins.
+* **Gutenberg Blocks**: declarative block configuration and restrictions.
+* **Admin Body Classes**: automatically adds user/role capabilities, post type, post status, template slugs, `headless`, and `url-mapping` classes.
+* **Maintenance Mode**: built-in toggle in Settings > General with a visual admin bar indicator and `wp_maintenance_mode()` helper.
+* **Admin Utilities**: custom admin notices, toolbar customization, one-click transient cleaner, user profile tweaks (e.g. keyboard shortcuts), and Customizer section/setting/color-control management.
+
+### Media & SVG
+* **Safe SVG Uploads**: allows SVG uploads with automatic sanitization via `enshrined/svg-sanitize`.
+* **Image & Upload Controls**: configurable JPEG compression quality (`image.compression`), JSON MIME upload support, attachment actions, upload operations, and media library admin enhancements.
+* **Multisite Network Attachments**: share and manage media attachments across a WordPress multisite network.
+
+### Security & Hardening
+* **Update & Notice Disabler**: disable automatic update checks and admin update nags (`security.disable_update`).
+* **REST API Policy & Frontend Cleanup**: restrict REST API exposure, clean up unnecessary `<head>` tags and body classes, remove `X-Redirect-By` headers, and enforce HTTPS origins.
+* **Login & Permissions**: obfuscate login errors when `WP_DEBUG` is off, sanitize uploaded filenames, manage upload permissions, toggle `unfiltered_html`, and allow editors to manage privacy options.
+
+### Routing, Headless, Performance & Utilities
+* **Headless Mode & URL Mapping**: built-in `WP_HEADLESS` and `WP_URL_MAPPING` support for decoupled frontends.
+* **Custom Routes & Query Filters**: declare custom routes, filter main queries, customize navigation menus, filter XML sitemap providers, and debug database queries.
+* **Database & Uploads Backups**: one-click SQL (`mysqldump-php`) and file backups streamed securely in chunks via `wp_stream()`.
+* **Mail Sender**: configurable SMTP / mail sender settings.
+* **Translations**: YAML-based translation catalogs (`__t()`) plus integrated **DeepL** and **Google Translate** support in the admin.
+
+### Third-Party Plugin Integrations
+Auto-discovered when the corresponding plugin is active:
+* **Advanced Custom Fields (ACF)** — YAML-driven block registration, options pages, field factory, and field enhancements.
+* **Carbon Fields** — YAML field and container registration.
+* **Contact Form 7 & CF7 Antispam** — Form cleanup and antispam helpers.
+* **Multisite Language Switcher (MSLS)** — Admin bar language switcher, blog synchronization, content cloning, and reference resolution.
+* **Timber** — Extensible `WPS\Plugins\Timber\Post` and `WPS\Plugins\Timber\MenuItem` models.
+* **Yoast SEO** — Schema graph customization and presenter overrides.
+* **Cache Control**, **Redirection**, **Relevanssi**, **Simply Static**, **Smart Crop** — Targeted compatibility and configuration hooks.
+
 
 ## Documentation
 
 Documentation is available on [Gitbook](https://metabolism.gitbook.io/symfony-wordpress-bundle/guides/wp-steroids-plugin)
 
-## Demo
+---
 
-Bedrock install using WP Steroids: https://github.com/metabolism/wp-steroids-demo
+## Requirements
 
-## YML Sample
+* **PHP** 8.2+ (with `ext-zip`)
+* **WordPress** 6.x (single-site or multisite)
+* **Composer**
+
+## Installation & Bootstrap
+
+1. Place the plugin in your WordPress plugins directory (or require it via Composer).
+2. Define the path to your YAML configuration file in `wp-config.php` (or your Bedrock/Symfony configuration):
+
+```php
+define('WPS_YAML_FILE', '/path/to/wordpress.yaml');
+
+// Optional: directory containing YAML translation catalogs (defaults to WP_LANG_DIR)
+define('WPS_YAML_TRANSLATION_FILES', '/path/to/translations');
+```
+
+3. Activate the plugin.
+
+## YAML Configuration Reference
+
+Your `wordpress.yaml` file can either place keys at the root or nest them under a top-level `wordpress:` key.
 
 ```yaml
-##########################################################################
-##                                                                      ##
-##                    WordPress configuration file                      ##
-##                                                                      ##
-##########################################################################
-
 wordpress:
+  # Define PHP constants (supports env() lookup)
+  define:
+    WP_DEEPL_KEY: env('DEEPL_KEY')
+    WP_GOOGLE_TRANSLATE_KEY: env('GOOGLE_TRANSLATE_KEY')
 
-  #####################
-  ##    Gutenberg    ##
-  #####################
+  # Headless mode & optional URL mapping
+  headless: false
+  # headless:
+  #   mapping: 'https://frontend.example.com'
 
-  gutenberg:
-    replace_reset_styles: true
-    remove_core_block: true
-    remove_plugin_block:
-      - lloc/msls-widget-block
-      - yoast/faq-block
-      - yoast/how-to-block
-      - yoast-seo/breadcrumbs
-    remove_core_block_patterns: true
-    disable_classic_theme_styles: true
-    remove_block_library: true
-    block_sorting: true
-    load_remote_block_patterns: false
-    block_editor_style: '/build/bundle.css'
-    block_editor_script: '/blocks.js'
-    render_template: 'block/{name}/{name}.twig'
-    preview_image: '/app/blocks/{name}.png'
-    preview_width: 375
+  # Enable built-in WordPress types (omitted ones are made non-public)
+  support:
+    - post
+    - page
+    - category
+    - tag
 
+  # Theme supports (aliases like `thumbnail` map to `post-thumbnails`)
+  theme_support:
+    - title-tag
+    - post-thumbnails
+    - html5:
+        - search-form
+        - gallery
+        - caption
 
-  #########################
-  ##    Image options    ##
-  #########################
+  # Extra post type supports (including `sticky` for custom post types)
+  post_type_support:
+    page:
+      - excerpt
+    project:
+      - sticky
 
+  # Custom Post Types
+  post_type:
+    project:
+      labels:
+        name: Projects
+        singular_name: Project
+      public: true
+      has_archive: true
+      menu_icon: dashicons-portfolio
+      supports: [title, editor, thumbnail]
+
+  # Custom Taxonomies
+  taxonomy:
+    project_category:
+      object_type: [project]
+      labels:
+        name: Categories
+        singular_name: Category
+      hierarchical: true
+      has_archive: true
+      radio: true # Replaces checkboxes with radio buttons in admin
+
+  # Sidebars
+  sidebar:
+    primary:
+      name: Primary Sidebar
+
+  # Image JPEG compression quality
   image:
-    compression: 95 #on the fly compression ratio
-    max_size: 2 #Max image file size on upload
-    svg: true
-    resize: #resize image on upload to save server space
-      max_width: 1920
-      max_height: 2160
+    compression: 85
 
-  ###########################
-  ##    Admin interface    ##
-  ###########################
-
-  ## Enable maintenance mode support
-  maintenance: true
-
-  ## Hide pages from menu
+  # Admin menu & submenu cleanup
   remove_menu_page:
-    - edit-comments.php #Comments
-  #  - index.php #Dashboard
-  #  - jetpack #Jetpack
-  #  - upload.php #Media
-  #  - themes.php #Appearance
-  #  - plugins.php #Plugins
-  #  - users.php #Users
-  #  - tools.php #Tools
-  #  - options-general.php #Settings
-
-  ## Hide page from submenu
+    - edit-comments.php
   remove_submenu_page:
-    - themes.php: site-editor.php
-    - themes.php: site-editor.php?path=/patterns
-  #  - themes.php: nav-menus.php
+    themes.php: customize.php
 
-  ## Handle Customize experience on the server-side.
-  ## https://developer.wordpress.org/reference/classes/wp_customize_manager/
+  # Classic Editor (TinyMCE)
+  mce:
+    css: /assets/css/editor.css
+    buttons: [formatselect, bold, italic, link, unlink, bullist, numlist]
+
+  # Customizer sections, settings & color controls
   wp_customize:
     remove_section:
       - custom_css
 
-  ## Customize WYSIWYG Editor TinyMCE Buttons
-  ##https://www.tiny.cloud/docs/advanced/editor-control-identifiers/
-  mce:
-    #css: '/static/editor_style.css'
-    buttons:
-      - formatselect
-      - bold
-      - italic
-      - underline
-      - sup
-      - strikethrough
-      - superscript
-      - subscript
-      - bullist
-      - numlist
-      - blockquote
-      - hr
-      - table
-      - alignleft
-      - aligncenter
-      - alignright
-      - alignjustify
-      - link
-      - unlink
-      - wp_more
-      - spellchecker
-      - wp_adv
-      - dfw
+  # Custom page states (selectable in Settings > Reading)
+  page_states:
+    archive_projects: Projects Archive
 
-  #editor_style: backoffice.css
+  # Maintenance mode toggle in Settings > General
+  maintenance: true
 
-  ###########################
-  ##     User Profile      ##
-  ###########################
-
-  user_profile:
-    color_scheme: false
-    app_passwords: false
-    syntax_highlighting: false
-    comment_shortcuts: false
-    admin_bar_option: false
-    keyboard_shortcuts: false
-    contact_methods:
-      - facebook
-      - instagram
-      - linkedin
-      - twitter
-      - url
-
-  ##################
-  ##    System    ##
-  ##################
-
-  ## Add blog support
-  support:
-    - page #enable page
-    #- post #enable post
-    #- tag #enable tag taxonomy for post
-    #- category #enable category taxonomy for post
-
-  ## Add post type support
-  ## https://developer.wordpress.org/reference/functions/post_type_supports/
-  post_type_support:
-    page:
-      - excerpt #add excerpt to page
-
-  ## Add theme support
-  ## https://developer.wordpress.org/reference/functions/add_theme_support/
-  theme_support:
-    #- core-block-patterns
-    - thumbnail #add thumbnails to post
-    #- post-formats:
-    #  - video
-    #  - gallery
-
-  options_page: #add option pages https://www.advancedcustomfields.com/resources/options-page/
-    global:
-      fields:
-        gtm:
-          type: text
-    translations:
-      fields:
-        translations:
-          type: repeater
-          layout: table
-          sub_fields:
-            key:
-              type: text
-            translation:
-              type: text
-
-  ## Use WordPress as a headless cms
-  #headless:
-  #  mapping: true
-
-  ## Multisite configuration
-  # multisite:
-  #  shared_media: true
-  #  clone_post: true
-
-  ## Declare constant
-  #define:
-  #  disallow_file_edit: false
-  
-  ## Add custom routes
-  #custom_routes:
-  #  script: script.js
-
-  #########################
-  ##    Carbon fields    ##
-  #########################
-  carbon_fields:
-    shared_fields:
-      display:
-        type: select
-        options:
-          default: Default
-          theme: Theme
-          theme-alt: Theme alt
-
-  ###############
-  ##    ACF    ##
-  ###############
-
-  acf:
-    json_path: '/config/acf'
-    settings:
-      use_entity: true #add new optimised return format
-      autoload: true #autoload options
-    user_settings:
-      gallery_height: 210
-    block:
-      api_version: 3
-      version: 3
-      node:
-        breakpoints:
-        class:
-          - p-vimeo
-          - p-youtube
-    input:
-      lock_max_length: false
-    toolbars: #customize wysiwyg toolbar
-      Simple:
-        1:
-          - bullist
-          - numlist
-          - link
-          - bold
-          - italic
-          - small
-          - fullscreen
-      Full:
-        1:
-          - formatselect
-          - bold
-          - italic
-          - small
-          - blockquote
-          - superscript
-          - subscript
-          - bullist
-          - numlist
-          - table
-          - alignjustify
-          - pastetext
-          - removeformat
-          - link
-          - wp_adv
-          - fullscreen
-        2:
-          - undo
-          - redo
-          - hr
-          - underline
-          - strikethrough
-          - forecolor
-          - removeformat
-          - charmap
-          - outdent
-          - indent
-      Basic:
-        1:
-          - bold
-          - italic
-          - small
-          - blockquote
-          - superscript
-          - subscript
-          - forecolor
-          - bullist
-          - numlist
-          - table
-          - link
-          - alignjustify
-          - pastetext
-          - removeformat
-          - fullscreen
-
-
-  ################
-  ##    Menu    ##
-  ################
-
-  menu:
-    depth: 1
-    register:
-      footer:
-        title: Footer
-        fields:
-          sample:
-            type: text
-      header: Header
-
-
-  ###################
-  ##    Sidebar    ##
-  ###################
-
-  #sidebar: # https://developer.wordpress.org/themes/functionality/sidebars/#registering-a-sidebar
-  #  footer:
-  #    name : Footer
-  #    description : 'Add widgets here to appear in your footer.'
-  #    before_widget : '<section id="%1$s" class="widget %2$s">'
-  #    after_widget : '</section>'
-  #    before_title : '<h2 class="widget-title">'
-  #    after_title : '</h2>'
-
-
-  ##########################
-  ##       New block      ##
-  ##########################
-
-  #block_categories:
-  #  media : Media
-    
-    
-  block:
-    hero:
-      title: Hero
-      description: Page Hero
-      supports:
-        multiple: false
-      icon: 'editor-alignleft'
-      post_types:
-        - page
-        - guide
-      fields:
-        suptitle:
-          type: text
-        title:
-          type: text
-        content:
-          type: wysiwyg
-          toolbar: basic
-          media_upload: false
-        image:
-          type: image
-        cta:
-          type: link
-
-    video:
-      title: Video
-      #description: Video
-      icon: 'format-video'
-      post_types:
-        - page
-        - guide
-      fields:
-        video:
-          type: url
-          placeholder: 'https://www.youtube.com/watch?v=FcTLMTyD2DU'
-        cover:
-          type: image
-
-    contact:
-      title: Contact
-      #description: Featured article
-      icon: 'email'
-      post_types:
-        - page
-
-    #hero-home:
-    #  title: Homepage hero
-    #  description: Display a slider
-    #  supports:
-    #    align_text: 'left'
-    #    #multiple: false
-    #  icon: 'editor-alignleft'
-    #  post_types:
-    #    - page
-    #    - guide
-
-
-  ##########################
-  ##    New post types    ##
-  ##########################
-
-  post_type: # https://developer.wordpress.org/reference/functions/register_post_type/
-
-    page:
-      columns:
-        - thumbnail
-      template:
-        - - acf/hero
-          - lock:
-              move: true
-              remove: true
-
-    event:
-      menu_icon: book #https://developer.wordpress.org/resource/dashicons/
-      has_archive: true
-      #enable_for_blogs:
-      #  - 1
-      #disable_for_blogs:
-      #  - 2#
-      #has_options: true #add acf page option to post type menu
-      #capability_type: post
-      #publicly_queryable: false
-      ## options for archive page
-      #posts_per_page: 11
-      #orderby: name #https://developer.wordpress.org/reference/classes/wp_query/#order-orderby-parameters or last_word
-      #order: ASC
-      show_in_rest: true
-      template:
-        - - acf/hero
-          - lock:
-              move: true
-              remove: true
-      supports:
-        - title
-        - excerpt
-        - thumbnail
-        - editor
-        - revisions
-        #- sticky
-        #- author
-        #- excerpt
-        #- trackbacks
-        #- custom-fields
-        #- comments
-        #- page-attributes
-        #- post-formats
-        #columns: #add new column to post listing, thumbnail|meta
-        # - thumbnail
-        #taxonomies:
-        # - category
-      #labels:
-      #  name:           'Guides'
-      #  singular_name:  'Guide'
-      #  all_items:      'Tous les guides'
-      #  edit_item:      'Editer le guide'
-      #  view_item:      'Voir le guide'
-      #  update_item:    'Mettre à jour le guide'
-      #  add_new_item:   'Ajouter un guide'
-      #  new_item_name:  'Nouveau guide'
-      #  search_items:   'Rechercher un guide'
-      #  popular_items:  'Guides populaires'
-      #  not_found:      'Aucun guide trouvé'
-      field_group:
-        position: side
-      fields:
-        sample:
-          type: text
-      schema: Event
-      #schema:
-      #  page_type: [ WebPage, ItemPage ]
-      #  entity: Article # ou { type: Article, author: organization }
-      #schema:
-      #  entity:
-      #    type: Event
-      #    properties:
-      #      startDate: '{meta:start_date}'
-
-
-  ##########################
-  ##    New taxonomies    ##
-  ##########################
-
-  taxonomy: # https://developer.wordpress.org/reference/functions/register_taxonomy/
-    item:
-      ## options for archive page
-      #posts_per_page: 11
-      #orderby: name #https://developer.wordpress.org/reference/classes/wp_term_query/__construct/
-      #order: ASC
-      #radio: true #display terms selection as radio instead of checkbox
-      #publicly_queryable: false
-      #show_in_submenu: false
-      #show_in_menu: true
-      show_in_rest: true
-      #capability_type: true
-      object_type:
-        - guide
-      #capabilities:
-      #  manage_terms: 'do_not_allow'
-      #  edit_terms: 'do_not_allow'
-      #  delete_terms: 'do_not_allow'
-      #  assign_terms: 'edit_posts'
-      #labels:
-      #  name:           'Catégories'
-      #  singular_name:  'Catégorie'
-      #  all_items:      'Toutes les catégories'
-      #  edit_item:      'Editer la catégorie'
-      #  view_item:      'Voir la catégorie'
-      #  update_item:    'Mettre à jour la catégorie'
-      #  add_new_item:   'Ajouter une catégorie'
-      #  new_item_name:  'Nouvelle catégorie'
-      #  search_items:   'Rechercher une catégorie'
-      #  popular_items:  'Catégories populaires'
-      #  not_found:      'Aucune catégorie trouvée'
-      fields:
-        sample:
-          type: text
-
-    ####################################
-    ##    Templates/States/Formats    ##
-    ####################################
-
-    ## Add post and taxonomy templates
-    #template:
-    #  page:
-    #    coming_soon: 'Coming Soon'
-    #    not_found: '404'
-    #  post:
-    #    video: 'Video'
-    #  taxonomy:
-    #    item:
-    #      edito: 'Edito'
-    #      podcast: 'Podcast'
-    #      reportage: 'Reportage'
-    #      video: 'Video'
-
-    ## Add page states like "homepage"
-    #page_states:
-    #archive_guide: 'Guide archive'
-    #404: '404'
-
-  #############################################
-  ##               Add Roles                 ##
-  ##                                         ##
-  ##    To reload roles, use the buttons     ##
-  ##    on the Users administration page.    ##
-  ##                                         ##
-  #############################################
-  #role:
-  #  translator:
-  #    display_name: Translator
-  #    redirect_to: edit.php?post_type=guide
-  #    #inherit: editor
-  #    capabilities:
-  #      read: true
-  #      publish: false
-  #      manage_items: true
-  #      edit_items: true
-  #
-  #      edit_blocks: false
-  #
-  #      manage_categories: true
-  #      edit_category: true
-  #      delete_category: false
-  #      assign_category: false
-  #
-  #      edit_others_pages: true
-  #      read_page: true
-  #      edit_pages: true
-  #      publish_pages: false
-  #      edit_published_pages: true
-  #
-  #      edit_others_posts: true
-  #      read_post: true
-  #      edit_posts: true
-  #      publish_posts: false
-  #      edit_published_posts: true
-  #
-  #      acf_edit_taxonomy: false
-  #      acf_edit_layout: false
-  #      acf_edit_relationship: false
-  #      acf_edit_repeater: false
-  #      acf_edit_true-false: false
-  #      acf_edit_radio: false
-  #      acf_edit_select: false
-  #      acf_edit_image: false
-  #      acf_edit_file: false
-  #      acf_edit_link: false
-  #      acf_edit_post-object: false
-
-
-  ############################
-  ##    Plugins specific    ##
-  ############################
-
-  #plugins:
-  #  redirection:
-  #    redirection_role: edit_others_posts
-  #  relevanssi:
-  #    options_capability: edit_others_posts
-
-  #########################
-  ##    Optimisations    ##
-  #########################
-
-  rewrite_rules:
-    remove:
-      - author
-      - attachment
-      - embed
-      - trackback
-      - comment
-      - feed
-
-  ####################
-  ##    Security    ##
-  ####################
-
+  # Security & hardening
   security:
-    rest_api: false
-    #rest_api:
-    #  remove_core: true
-    #  ip_whitelist: true #add coma separated ip in $_ENV['REST_API_IP_WHITELIST']
-    xmlrpc: false
-    pings: false
     disable_update: true
     unfiltered_html: false
 
-  ##################
-  ##    Search    ##
-  ##################
+  # User profile & role capabilities
+  user_profile:
+    keyboard_shortcuts: false
+```
 
-  #search: # change search settings
-  # use_metafields: false
-  # posts_per_page: 12
+## Global Helper Functions
+
+Exposed in `includes/functions.php` for use in themes and templates:
+
+| Function | Description |
+| ----- | ----- |
+| `wps_config(?string $key = null, $default = null)` | Reads a dot-notation key from the YAML config (or returns the `Dflydev\DotAccessData\Data` instance when called with no arguments). |
+| `wp_stream(string $file): bool` | Streams a local file to the browser in 1 MB chunks with safe download headers. |
+| `get_taxonomy_archive_link($taxonomy)` | Returns the archive URL for a taxonomy configured with `has_archive: true`. |
+| `get_taxonomy_templates($taxonomy): array` | Returns available custom templates for a given taxonomy. |
+| `wp_maintenance_mode($strict = false)` | Checks whether maintenance mode is active (pass `true` to ignore editor/admin bypass). |
+| `get_page_by_state($state, string $output = OBJECT)` | Retrieves the page assigned to a custom `page_states` key. |
+| `__t($key)` | Translates a key using the YAML translation catalog loaded for the current locale. |
+
+## Testing
+
+The repository includes a PHPUnit integration test suite built on `WP_UnitTestCase`:
+
+```bash
+# Single-site test suite
+composer test
+
+# Multisite test suite
+composer test:multisite
+```
+
+In tests, you can temporarily override the YAML configuration without leaking state across test cases using `WPS\Support\Config::with()`:
+
+```php
+use WPS\Support\Config;
+
+Config::with(['maintenance' => true], function (): void {
+    // Assertions run with the temporary configuration
+});
 ```
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE) for more information.
+See the [LICENSE](LICENSE) file for details.

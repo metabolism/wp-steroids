@@ -1,10 +1,19 @@
 {
   "require": {
-    "ifsnop/mysqldump-php":"^2.11",
-    "dflydev/dot-access-data":"^3.0.2",
+    "ifsnop/mysqldump-php": "^2.11",
+    "dflydev/dot-access-data": "^3.0.2",
     "enshrined/svg-sanitize": "^0.22.0",
     "ext-zip": "*",
     "symfony/yaml": "^7"
+  },
+  "autoload": {
+    "psr-4": {
+      "WPS\\Plugins\\": "plugins/",
+      "WPS\\": "class/"
+    },
+    "files": [
+      "functions.php"
+    ]
   },
   "config": {
     "optimize-autoloader": true,

@@ -1,0 +1,63 @@
+wordpress:
+  support:
+    - page
+    - post
+    - category
+    - tag
+
+  image:
+    compression: 83
+
+  theme_support:
+    - thumbnail
+
+  post_type_support:
+    page:
+      - excerpt
+    wps_test_book:
+      - excerpt
+
+  sidebar:
+    wps_test_sidebar:
+      name: WP Steroids test sidebar
+
+  post_type:
+    wps_test_book:
+      labels:
+        name: Test Books
+        singular_name: Test Book
+      menu_icon: book
+      capability_type: true
+      has_archive: true
+      rewrite:
+        slug: library/{wps_test_genre}
+      supports:
+        - title
+
+    wps_test_unavailable:
+      enable_for_blogs:
+        - -1
+
+    wps_primary:
+      enable_for_blogs:
+        - 1
+      supports:
+        - title
+
+    wps_secondary:
+      disable_for_blogs:
+        - 1
+      supports:
+        - title
+
+  taxonomy:
+    wps_test_genre:
+      labels:
+        name: Test Genres
+        singular_name: Test Genre
+      object_type:
+        - wps_test_book
+      capability_type: true
+      has_archive: true
+      rewrite:
+        slug: library/genre/{parent}
